@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Order</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: auto;
+      padding: 20px;
+    }
+    input, button {
+      margin: 5px 0;
+      padding: 5px;
+    }
+    .section {
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Build Your Meal</h1>
+
+  <div class="section" id="sandwich-section">
+    <label>Which type of sandwich would you like?</label><br>
+    <select id="sandwich">
+      <option value="chicken">Chicken ($5.25)</option>
+      <option value="beef">Beef ($6.25)</option>
+      <option value="tofu">Tofu ($5.75)</option>
+    </select>
+    <button onclick="nextStep('sandwich')">Next</button>
+  </div>
+
+  <div class="section" id="drink-section" style="display:none;">
+    <label>Would you like a beverage?</label><br>
+    <select id="bev-choice">
+      <option value="no">No</option>
+      <option value="yes">Yes</option>
+    </select>
+    <button onclick="nextStep('drink')">Next</button>
+  </div>
+
+  <div class="section" id="bev-size-section" style="display:none;">
+    <label>Which size? Small ($1.00), Medium ($1.50), Large ($2.00)</label><br>
+    <select id="bev-size">
+      <option value="small">Small</option>
+      <option value="medium">Medium</option>
+      <option value="large">Large</option>
+    </select>
+    <button onclick="nextStep('bev-size')">Next</button>
+  </div>
+
+  <div class="section" id="fries-section" style="display:none;">
+    <label>Would you like fries as a side?</label><br>
+    <select id="fries-choice">
+      <option value="no">No</option>
+      <option value="yes">Yes</option>
+    </select>
+    <button onclick="nextStep('fries')">Next</button>
+  </div>
+
+  <div class="section" id="fries-size-section" style="display:none;">
+    <label>Which size? Small ($1.00), Medium ($1.50), Large ($2.00)</label><br>
+    <select id="fries-size">
+      <option value="small">Small</option>
+      <option value="medium">Medium</option>
+      <option value="large">Large</option>
+    </select>
+    <button onclick="nextStep('fries-size')">Next</button>
+  </div>
+
+  <div class="section" id="ketchup-section" style="display:none;">
+    <label>Would you like ketchup packets? ($0.25 each)</label><br>
+    <input type="number" id="ketchup-count" min="0" value="0">
+    <button onclick="calculateTotal()">Finish Order</button>
+  </div>
+
+  <div class="section" id="result-section" style="display:none;">
+    <h2>Your Order</h2>
+    <p id="order-summary"></p>
+    <p id="order-total"></p>
+  </div>
+
+  <script>
+    let order = {
+      total: 0,
+      sandwich: '',
+      beverage: 'No',
+      bevSize: '',
+      fries: 'No',
+      friesSize: '',
+      ketchup: 0
+    };
+
+    function nextStep(step) {
+      if (step === 'sandwich') {
+        let choice = document.getElementById('sandwich').value;
+        order.sandwich = choice;
+        if (choice === 'chicken') order.total += 5.25;
+        if (choice === 'beef') order.total += 6.25;
+        if (choice === 'tofu') order.total += 5.75;
+        document.getElementById('sandwich-section').style.display = 'none';
+        document.getElementById('drink-section').style.display = 'block';
+      } else if (step === 'drink') {
+        let bev = document.getElementById('bev-choice').value;
+        if (bev === 'yes') {
+          order.beverage = 'Yes';
+          document.getElementById('drink-section').style.display = 'none';
+          document.getElementById('bev-size-section').style.display = 'block';
+        } else {
+          order.beverage = 'No';
+          document.getElementById('drink-section').style.display = 'none';
+          document.getElementById('fries-section').style.display = 'block';
+        }
+      } else if (step === 'bev-size') {
+        let size = document.getElementById('bev-size').value;
+        order.bevSize = size;
+        if (size === 'small') order.total += 1.00;
+        if (size === 'medium') order.total += 1.50;
+        if (size === 'large') order.total += 2.00;
+        document.getElementById('bev-size-section').style.display = 'none';
+        document.getElementById('fries-section').style.display = 'block';
+      } else if (step === 'fries') {
+        let fries = document.getElementById('fries-choice').value;
+        if (fries === 'yes') {
+          order.fries = 'Yes';
+          document.getElementById('fries-section').style.display = 'none';
+          document.getElementById('fries-size-section').style.display = 'block';
+        } else {
+          order.fries = 'No';
+          document.getElementById('fries-section').style.display = 'none';
+          document.getElementById('ketchup-section').style.display = 'block';
+        }
+      } else if (step === 'fries-size') {
+        let size = document.getElementById('fries-size').value;
+        order.friesSize = size;
+        if (size === 'small') order.total += 1.00;
+        if (size === 'medium') order.total += 1.50;
+        if (size === 'large') order.total += 2.00;
+        document.getElementById('fries-size-section').style.display = 'none';
+        document.getElementById('ketchup-section').style.display = 'block';
+      }
+    }
+
+    function calculateTotal() {
+      order.ketchup = parseInt(document.getElementById('ketchup-count').value);
+      order.total += order.ketchup * 0.25;
+
+      document.getElementById('ketchup-section').style.display = 'none';
+      document.getElementById('result-section').style.display = 'block';
+
+      document.getElementById('order-summary').innerText =
+        `Sandwich: ${order.sandwich}, Beverage: ${order.beverage}${order.beverage === 'Yes' ? ' (' + order.bevSize + ')' : ''}, Fries: ${order.fries}${order.fries === 'Yes' ? ' (' + order.friesSize + ')' : ''}, Ketchup packets: ${order.ketchup}`;
+      document.getElementById('order-total').innerText =
+        `Total: $${order.total.toFixed(2)}`;
+    }
+  </script>
+</body>
+</html>
